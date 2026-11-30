@@ -43,6 +43,9 @@ public interface BedRepository extends JpaRepository<Bed, Long> {
     /**
      * Pessimistic write lock query to acquire an exclusive database row lock
      * during patient admission, preventing race conditions on bed allocation.
+     * Falls back to standard SELECT on databases that do not support row-level
+     * locking (e.g. H2 in embedded mode). The surrounding @Transactional
+     * boundary in AdmissionService still guarantees isolation.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Bed b WHERE b.id = :id")
