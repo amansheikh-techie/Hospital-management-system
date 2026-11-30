@@ -217,23 +217,29 @@ docker run -d \
 
 ## Deployment on Render
 
-This project is configured for direct deployment as a Docker Web Service on [Render](https://render.com/) with an external managed MySQL database (e.g. Aiven, Railway, AWS RDS, or PlanetScale):
+This project is configured for direct deployment as a Docker Web Service on [Render](https://render.com/).
 
-1. **Database:** Create a managed MySQL 8.0+ instance and copy its connection details.
-2. **Create Service:** In the Render Dashboard, create a **New Web Service** and connect this repository.
-3. **Environment / Runtime:** Select **Docker** (Render will detect the root `Dockerfile`).
-4. **Environment Variables:** Under the service's **Environment** tab, set:
+### Option A: 1-Click / Zero-Config Deployment (Embedded Database)
+If you deploy without configuring external database environment variables, the system automatically runs on an embedded persistent file-based database (`./data/hospital_db`) with full MySQL compatibility. The automated `DemoDataInitializer` will immediately seed the demo doctors, patients, beds, appointments, and bills.
+
+- Initial Admin Credentials: `admin` / `AdminPass123!`
+
+### Option B: Deployment with External Managed Database (MySQL or PostgreSQL)
+If you wish to attach an external database (such as Aiven, Railway, Supabase, or AWS RDS):
+
+1. **Create Service:** In the Render Dashboard, create a **New Web Service** and connect this repository.
+2. **Runtime:** Select **Docker** (Render will detect the root [`Dockerfile`](file:///g:/Hospital_management/Dockerfile)).
+3. **Environment Variables:** Under the service's **Environment** tab, configure:
 
 | Variable | Required | Description | Example |
 | :--- | :---: | :--- | :--- |
-| `DB_URL` | **Yes** | JDBC connection string | `jdbc:mysql://<host>:<port>/<dbname>?useSSL=true&serverTimezone=UTC` |
-| `DB_USERNAME` | **Yes** | Database username | `avnadmin` |
-| `DB_PASSWORD` | **Yes** | Database password | `<your_secure_password>` |
-| `ADMIN_INITIAL_PASSWORD` | **Yes** | Initial password for the admin account | `<your_admin_password>` |
+| `DB_URL` | Optional | External JDBC connection string (MySQL or PostgreSQL) | `jdbc:mysql://<host>:<port>/<dbname>?useSSL=true&serverTimezone=UTC` |
+| `DB_USERNAME` | Optional | Database username | `root` or `avnadmin` |
+| `DB_PASSWORD` | Optional | Database password | `<your_secure_password>` |
+| `ADMIN_INITIAL_PASSWORD` | Optional | Initial password for the admin account (default: `AdminPass123!`) | `<your_admin_password>` |
 | `DDL_AUTO` | Optional | Hibernate DDL strategy (default: `update`) | `update` |
-| `THYMELEAF_CACHE` | Optional | Template caching toggle (default: `false`) | `true` |
 
-*(Note: Render automatically sets and passes the `PORT` variable to the Docker container).*
+*(Note: Render automatically sets and passes the `PORT` variable to the container).*
 
 ---
 

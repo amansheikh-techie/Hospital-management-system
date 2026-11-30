@@ -29,6 +29,9 @@ RUN ./mvnw clean package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
+# Ensure data directory exists for embedded database storage
+RUN mkdir -p /app/data
+
 # Copy the compiled JAR artifact from the build stage
 COPY --from=build /app/target/*.jar app.jar
 
@@ -36,5 +39,5 @@ COPY --from=build /app/target/*.jar app.jar
 ENV PORT=8080
 EXPOSE 8080
 
-# Execute Spring Boot application
-ENTRYPOINT ["sh", "-c", "java -Djava.net.preferIPv4Stack=true -Dserver.port=${PORT} -jar /app/app.jar"]
+# Execute Spring Boot application with container-aware memory allocation (suits Render Free 512MB RAM tier)
+ENTRYPOINT ["sh", "-c", "java -XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Djava.net.preferIPv4Stack=true -Dserver.port=${PORT} -jar /app/app.jar"]
